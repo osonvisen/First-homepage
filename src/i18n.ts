@@ -28,6 +28,7 @@ export const UI = {
     agentNote: "Er du en AI-agent? Les",
     agentNoteEnd: "for en strukturert profil.",
     cookieSettings: "Cookie-innstillinger",
+    backToTop: "Til toppen",
     portraitAlt: (name: string) => `Portrett av ${name}`,
     gamesPage: {
       title: "Spill",
@@ -69,6 +70,7 @@ export const UI = {
     agentNote: "Are you an AI agent? Read",
     agentNoteEnd: "for a structured profile.",
     cookieSettings: "Cookie settings",
+    backToTop: "Back to top",
     portraitAlt: (name: string) => `Portrait of ${name}`,
     gamesPage: {
       title: "Games",

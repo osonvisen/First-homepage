@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import { UI } from "../i18n";
 import { pagePath, type PageKind } from "../routes";
 import type { Lang } from "../types";
+import { TOP_ID } from "./goToTop";
 import { trackHeaderHeight } from "./headerHeight";
 import { Logo } from "./Logo";
 import { ThemeToggle } from "./ThemeToggle";
@@ -17,7 +18,7 @@ export function SiteHeader({ lang, page }: Props) {
   useEffect(() => (headerRef.current ? trackHeaderHeight(headerRef.current) : undefined), []);
   return (
     <>
-      <a className="skip-link" href="#content">{ui.skipLink}</a>
+      <a className="skip-link" id={TOP_ID} href="#content">{ui.skipLink}</a>
       <header className="site-header" ref={headerRef}>
         <div className="container header-inner">
           <a className="brand" href={home}>

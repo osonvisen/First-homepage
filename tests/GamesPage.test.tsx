@@ -54,3 +54,10 @@ describe("GamesPage", () => {
     expect(html).toContain("Recommended order");
   });
 });
+
+describe("GamesPage back to top", () => {
+  it("ends the game path with a link back to the top", () => {
+    expect(render("nb", [card("a", "A")])).toContain("Til toppen");
+    expect(render("en", [card("a", "A")])).toContain("Back to top");
+  });
+});
