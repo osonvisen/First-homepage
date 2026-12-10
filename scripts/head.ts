@@ -1,7 +1,8 @@
 // Builds the <head> tags for each page: title, description, canonical, hreflang, Open Graph and
 // structured data. Kept apart from scripts/prerender.ts so it can be tested without a build.
-import type { Difficulty, Link, PageData, StackGroup } from "../src/types.ts";
-import { PAGE_PATHS, pagePath, type PageKind, type Route } from "../src/routes.ts";
+import type { Difficulty, Lang, Link, PageData, StackGroup } from "../src/types.ts";
+import type { PostMeta } from "../src/blog/posts.ts";
+import { PAGE_PATHS, pagePath, postPath, type PageKind, type Route } from "../src/routes.ts";
 import { UI } from "../src/i18n.ts";
 import { GAME_LANGUAGE } from "../src/games/catalog.ts";
 
@@ -66,7 +67,7 @@ function gamesJsonLd(page: PageData, name: string) {
 }
 
 // ---------- What differs between the pages ----------
-interface PageMeta { title: string; description: string; ogType: "profile" | "website"; structuredData?: object }
+interface PageMeta { title: string; description: string; ogType: "profile" | "website" | "article"; structuredData?: object }
 
 // A new page adds one entry here.
 const META: Record<PageKind, (page: PageData) => PageMeta> = {
@@ -91,22 +92,34 @@ const META: Record<PageKind, (page: PageData) => PageMeta> = {
 
 /** The tags that replace <!--head--> in index.html for this page. */
 export function buildHead(route: Route, page: PageData): string {
-  const meta = META[route.page](page);
-  const url = `${SITE}${pagePath(route)}`;
-  const alternates = PAGE_PATHS[route.page];
+  return headTags(META[route.page](page), pagePath(route), page.lang, PAGE_PATHS[route.page]);
+}
+
+/** A post exists in one language only, so it has no hreflang alternates. */
+export function buildPostHead(post: PostMeta, page: PageData): string {
+  const meta: PageMeta = { title: `${post.title} – ${page.shared.name}`, description: post.summary, ogType: "article" };
+  return headTags(meta, postPath(post), post.lang);
+}
+
+function headTags(meta: PageMeta, path: string, lang: Lang, alternates?: Record<Lang, string>): string {
+  const url = `${SITE}${path}`;
   return [
     `<title>${escapeHtml(meta.title)}</title>`,
     `<meta name="description" content="${escapeHtml(meta.description)}" />`,
     `<link rel="canonical" href="${url}" />`,
-    `<link rel="alternate" hreflang="nb" href="${SITE}${alternates.nb}" />`,
-    `<link rel="alternate" hreflang="en" href="${SITE}${alternates.en}" />`,
-    `<link rel="alternate" hreflang="x-default" href="${SITE}${alternates.nb}" />`,
+    ...(alternates
+      ? [
+          `<link rel="alternate" hreflang="nb" href="${SITE}${alternates.nb}" />`,
+          `<link rel="alternate" hreflang="en" href="${SITE}${alternates.en}" />`,
+          `<link rel="alternate" hreflang="x-default" href="${SITE}${alternates.nb}" />`,
+        ]
+      : []),
     `<meta property="og:type" content="${meta.ogType}" />`,
     `<meta property="og:title" content="${escapeHtml(meta.title)}" />`,
     `<meta property="og:description" content="${escapeHtml(meta.description)}" />`,
     `<meta property="og:url" content="${url}" />`,
     `<meta property="og:image" content="${SITE}/og.png" />`,
-    `<meta property="og:locale" content="${page.lang === "en" ? "en_GB" : "nb_NO"}" />`,
+    `<meta property="og:locale" content="${lang === "en" ? "en_GB" : "nb_NO"}" />`,
     `<meta name="twitter:card" content="summary_large_image" />`,
     ...(meta.structuredData ? [`<script type="application/ld+json">${JSON.stringify(meta.structuredData).replace(/</g, "\\u003c")}</script>`] : []),
   ].join("\n    ");

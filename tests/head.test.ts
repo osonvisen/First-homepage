@@ -1,7 +1,9 @@
 // Locks the <head> of every page. The page data is a fixture with today's name and roles,
 // not src/content, so that editing the role in Pages CMS does not make the deploy fail.
 import { describe, expect, it } from "vitest";
-import { buildHead } from "../scripts/head.ts";
+import { buildHead, buildPostHead } from "../scripts/head.ts";
+import type { PostDate, PostSlug } from "../src/blog/post.ts";
+import type { PostMeta } from "../src/blog/posts.ts";
 import type { Route } from "../src/routes.ts";
 import type { Difficulty, GameCard, GameId, Lang, PageData } from "../src/types.ts";
 
@@ -136,5 +138,32 @@ describe.each(["nb", "en"] as const)("structured data for the games page (%s)", 
 
   it("says the games are in Norwegian, also on the English page", () => {
     expect(listed.every((g) => g.item.inLanguage === "nb")).toBe(true);
+  });
+});
+
+describe("head for a post", () => {
+  const post: PostMeta = {
+    slug: "spring-boot" as PostSlug,
+    title: "Learning <Spring> Boot",
+    date: "2026-12-10" as PostDate,
+    lang: "en",
+    summary: "From C# to \"Kotlin\".",
+    tags: [],
+  };
+  const html = buildPostHead(post, pageData("en"));
+
+  it("has the post title, escaped, and the summary as description", () => {
+    expect(titleOf(html)).toBe("Learning &lt;Spring&gt; Boot – Ørjan Sønvisen");
+    expect(html).toContain('<meta name="description" content="From C# to &quot;Kotlin&quot;." />');
+  });
+
+  it("is canonical at its own address and has no other language versions", () => {
+    expect(canonicalOf(html)).toBe("https://orjans.no/en/blog/spring-boot/");
+    expect(hreflangsOf(html)).toEqual({});
+  });
+
+  it("is an article in the post's language", () => {
+    expect(html).toContain('<meta property="og:type" content="article" />');
+    expect(html).toContain('<meta property="og:locale" content="en_GB" />');
   });
 });
