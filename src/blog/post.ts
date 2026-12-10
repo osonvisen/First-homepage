@@ -26,11 +26,11 @@ const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const FRONT_MATTER = /^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)([\s\S]*)$/;
 const LANGS: readonly unknown[] = ["nb", "en"] satisfies Lang[];
-const NORWEGIAN_LETTERS: Record<string, string> = { æ: "ae", ø: "o", å: "a", Æ: "ae", Ø: "o", Å: "a" };
+const NORWEGIAN_LETTERS: Record<string, string> = { æ: "ae", ø: "o", å: "a" };
 
-/** «lærer-kotlin.md» becomes «laerer-kotlin». Anything else outside a–z, 0–9 and hyphens is an error. */
+/** «Lærer-Kotlin.md» becomes «laerer-kotlin». Anything else outside a–z, 0–9 and hyphens is an error. */
 export function slugFromFileName(fileName: string): Result<PostSlug, string> {
-  const slug = fileName.replace(/\.md$/, "").replace(/[æøåÆØÅ]/g, (letter) => NORWEGIAN_LETTERS[letter]);
+  const slug = fileName.replace(/\.md$/, "").toLowerCase().replace(/[æøå]/g, (letter) => NORWEGIAN_LETTERS[letter]);
   return SLUG.test(slug) ? ok(slug as PostSlug) : fail(`${fileName}: the file name must use only a–z, 0–9 and single hyphens (got «${slug}»)`);
 }
 
@@ -40,10 +40,10 @@ const isWebLink = (v: unknown): v is string => typeof v === "string" && /^https?
 
 /** Every problem in the file at once, so one build run shows everything that needs fixing. */
 export function parsePost(fileName: string, source: string): Result<Post, string[]> {
-  const parts = FRONT_MATTER.exec(source);
-  if (!parts) return fail([`${fileName}: missing front matter between --- lines`]);
-  const data: Record<string, unknown> = parse(parts[1]) ?? {};
   const slug = slugFromFileName(fileName);
+  const parts = FRONT_MATTER.exec(source);
+  if (!parts) return fail([...(slug.ok ? [] : [slug.error]), `${fileName}: missing front matter between --- lines`]);
+  const data: Record<string, unknown> = parse(parts[1]) ?? {};
   const { title, date, lang, summary, tags = [], link, draft = false } = data;
 
   const errors = [

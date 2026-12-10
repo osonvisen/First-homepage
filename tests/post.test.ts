@@ -14,8 +14,12 @@ describe("slugFromFileName", () => {
     expect(slugFromFileName("lærer-kotlin-på-høsten.md")).toEqual({ ok: true, value: "laerer-kotlin-pa-hosten" });
   });
 
-  it("rejects capitals, spaces and double hyphens with the file name in the message", () => {
-    for (const name of ["Kotlin.md", "my post.md", "a--b.md", "-a.md"]) {
+  it("turns capitals into small letters, also Æ, Ø and Å", () => {
+    expect(slugFromFileName("Lærer-KOTLIN-ÆØÅ.md")).toEqual({ ok: true, value: "laerer-kotlin-aeoa" });
+  });
+
+  it("rejects spaces, other letters and double hyphens with the file name in the message", () => {
+    for (const name of ["my post.md", "café.md", "a--b.md", "-a.md"]) {
       const result = slugFromFileName(name);
       expect(result.ok).toBe(false);
       if (!result.ok) expect(result.error).toContain(name);
