@@ -82,6 +82,11 @@ const META: Record<PageKind, (page: PageData) => PageMeta> = {
     ogType: "website",
     structuredData: gamesJsonLd(page, UI[page.lang].gamesPage.documentTitle),
   }),
+  blog: (page) => ({
+    title: `${UI[page.lang].blogPage.documentTitle} – ${page.shared.name}`,
+    description: page.text.blogPageIntro ?? "",
+    ogType: "website",
+  }),
 };
 
 /** The tags that replace <!--head--> in index.html for this page. */

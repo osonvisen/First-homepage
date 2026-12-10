@@ -19,6 +19,7 @@ const page: PageData = {
   shared: { name: "Test Person" },
   text: { role: "Developer", gamesPageIntro: "Optional games for students." },
   games: [card("first", "First game", 1, true), card("second", "Second game", 2, true), card("third", "Third game", 3, false)],
+  posts: [],
 };
 
 const markdown = gamesMarkdown(page);

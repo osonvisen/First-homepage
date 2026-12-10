@@ -30,6 +30,8 @@ export const UI = {
     cookieSettings: "Cookie-innstillinger",
     backToTop: "Til toppen",
     portraitAlt: (name: string) => `Portrett av ${name}`,
+    dateLocale: "nb-NO",
+    blogPage: { title: "Blogg", documentTitle: "Blogg", noPosts: "Ingen innlegg ennå." },
     gamesPage: {
       title: "Spill",
       documentTitle: "SQL- og Python-spill",
@@ -72,6 +74,8 @@ export const UI = {
     cookieSettings: "Cookie settings",
     backToTop: "Back to top",
     portraitAlt: (name: string) => `Portrait of ${name}`,
+    dateLocale: "en-GB",
+    blogPage: { title: "Blog", documentTitle: "Blog", noPosts: "No posts yet." },
     gamesPage: {
       title: "Games",
       documentTitle: "SQL and Python games",

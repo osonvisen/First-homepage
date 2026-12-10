@@ -131,6 +131,7 @@
   "gamesIntro": "For students and anyone curious about SQL (in Norwegian)",
   "gamesPageIntro": "Optional games for anyone who wants to test their SQL and Python. I made them for the students at Gokstad Akademiet, but they are open to everyone. The games are in Norwegian. Play them in the order below, since each one builds a little on the one before.",
   "progressNote": "Your progress is saved only in this browser on this computer. If you switch browser or computer, or clear your browsing data, you start over. Your progress is not sent anywhere.",
+  "blogPageIntro": "Short posts about what I am learning and building.",
   "games": [
     {
       "id": "fjordglimt",

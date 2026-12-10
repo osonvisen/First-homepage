@@ -8,6 +8,8 @@ describe("findRoute", () => {
     ["/en/", { page: "home", lang: "en" }],
     ["/spill/", { page: "games", lang: "nb" }],
     ["/en/games/", { page: "games", lang: "en" }],
+    ["/blogg/", { page: "blog", lang: "nb" }],
+    ["/en/blog/", { page: "blog", lang: "en" }],
   ])("finds the page for %s", (path, route) => {
     expect(findRoute(path)).toEqual(route);
   });
@@ -25,7 +27,7 @@ describe("findRoute", () => {
   });
 
   it("has a page for every language", () => {
-    expect(ROUTES).toHaveLength(4);
+    expect(ROUTES).toHaveLength(6);
   });
 });
 

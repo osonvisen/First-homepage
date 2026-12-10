@@ -22,6 +22,7 @@ const render = (lang: Lang) => {
     shared: { name: "Test Person" },
     text: { role: "Developer" },
     games: [card("ready", true), card("later", false)],
+    posts: [],
   };
   return renderToString(<App {...page} />);
 };

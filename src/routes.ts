@@ -1,13 +1,17 @@
 import type { Lang } from "./types";
 import type { PostMeta } from "./blog/posts";
 
-export type PageKind = "home" | "games";
+export type PageKind = "home" | "games" | "blog";
 export interface Route { page: PageKind; lang: Lang }
+
+/** The blog list in each language. Every post lives under the list for its own language. */
+export const BLOG_PATHS: Record<Lang, string> = { nb: "/blogg/", en: "/en/blog/" };
 
 /** Where each page is published, per language. The prerender writes <path>index.html. */
 export const PAGE_PATHS: Record<PageKind, Record<Lang, string>> = {
   home: { nb: "/", en: "/en/" },
   games: { nb: "/spill/", en: "/en/games/" },
+  blog: BLOG_PATHS,
 };
 
 const PAGE_KINDS = Object.keys(PAGE_PATHS) as PageKind[];
@@ -25,9 +29,6 @@ export function findRoute(pathname: string): Route | undefined {
   const path = normalise(pathname);
   return ROUTES.find((route) => pagePath(route) === path);
 }
-
-/** The blog list in each language. Every post lives under the list for its own language. */
-export const BLOG_PATHS: Record<Lang, string> = { nb: "/blogg/", en: "/en/blog/" };
 
 type PostAddress = Pick<PostMeta, "lang" | "slug">;
 

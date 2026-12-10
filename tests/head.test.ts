@@ -24,6 +24,7 @@ const pageData = (lang: Lang): PageData => ({
   shared: { name: "Ørjan Sønvisen", location: "Holmestrand" },
   text: { role: ROLES[lang], intro: `Intro ${lang}`, gamesPageIntro: `Games intro ${lang}` },
   games: [card("first", 1, true), card("second", 2, true), card("third", 3, false)],
+  posts: [],
 });
 
 const head = (route: Route) => buildHead(route, pageData(route.lang));

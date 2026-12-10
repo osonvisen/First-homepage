@@ -1,4 +1,6 @@
 // Shape of the content files in src/content. The fields are edited in Pages CMS (see .pages.yml).
+import type { PostMeta } from "./blog/posts";
+
 export type Lang = "nb" | "en";
 
 export interface Link { label: string; url: string }
@@ -44,10 +46,12 @@ export interface Text {
   gamesIntro?: string;
   gamesPageIntro?: string;
   progressNote?: string;
+  blogPageIntro?: string;
   games?: GameText[];
   contactTitle?: string;
   contactText?: string;
 }
 
 export interface PortraitSrc { small: string; large: string }
-export interface PageData { lang: Lang; shared: Shared; text: Text; portrait?: PortraitSrc; games: GameCard[] }
+/** posts: every published post in both languages, newest first. */
+export interface PageData { lang: Lang; shared: Shared; text: Text; portrait?: PortraitSrc; games: GameCard[]; posts: PostMeta[] }

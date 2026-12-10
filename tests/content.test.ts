@@ -76,6 +76,10 @@ describe.each([
     }
   });
 
+  it("has an intro for the blog", () => {
+    expect(content.blogPageIntro.trim()).not.toBe("");
+  });
+
   it("has an intro and a note on where progress is saved", () => {
     expect(content.gamesPageIntro.trim()).not.toBe("");
     expect(content.progressNote.trim()).not.toBe("");

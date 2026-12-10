@@ -85,6 +85,7 @@ content:
       - { name: gamesIntro, label: Spill – undertekst på forsiden, type: string }
       - { name: gamesPageIntro, label: Spillsiden – innledning, type: text }
       - { name: progressNote, label: Spillsiden – om lagring av fremgang, type: text }
+      - { name: blogPageIntro, label: Bloggen – innledning, type: text }
       - name: games
         label: Spill – tekst
         type: object
