@@ -4,6 +4,7 @@ import { Logo } from "./components/Logo";
 import { EmailReveal } from "./components/EmailReveal";
 import { SiteHeader } from "./components/SiteHeader";
 import { SiteFooter } from "./components/SiteFooter";
+import { BackToTop } from "./components/BackToTop";
 import { pagePath } from "./routes";
 import { CV_PATHS } from "./cv.ts";
 
@@ -81,6 +82,7 @@ export default function App({ lang, shared, text, portrait, games }: PageData) {
                 </li>
               ))}
             </ul>
+            <BackToTop label={ui.backToTop} />
           </section>
         )}
 
@@ -96,6 +98,7 @@ export default function App({ lang, shared, text, portrait, games }: PageData) {
                 </li>
               ))}
             </ol>
+            <BackToTop label={ui.backToTop} />
           </section>
         )}
 
@@ -113,6 +116,7 @@ export default function App({ lang, shared, text, portrait, games }: PageData) {
               </aside>
             )}
           </div>
+          <BackToTop label={ui.backToTop} />
         </section>
 
         {text.stack && text.stack.length > 0 && (
@@ -144,6 +148,7 @@ export default function App({ lang, shared, text, portrait, games }: PageData) {
             <div className="actions">
               <a className="button outline" href={pagePath({ page: "games", lang })}>{ui.seeAllGames} →</a>
             </div>
+            <BackToTop label={ui.backToTop} />
           </section>
         )}
 

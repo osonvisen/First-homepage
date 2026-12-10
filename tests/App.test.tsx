@@ -68,3 +68,17 @@ describe("App hero", () => {
     expect(render("en")).toMatch(/<a class="button outline" href="\/en\/games\/">Try the games<\/a>/);
   });
 });
+
+describe("App back to top", () => {
+  /** The section with this id, so a link in a neighbouring section does not count. */
+  const section = (html: string, id: string) => html.match(new RegExp(`<section[^>]*id="${id}"[\\s\\S]*?</section>`))?.[0] ?? "";
+
+  it("ends the long sections with a link back to the top, in the page language", () => {
+    expect(section(render("nb"), "games")).toContain("Til toppen");
+    expect(section(render("en"), "games")).toContain("Back to top");
+  });
+
+  it("leaves it out of the contact section, which sits just above the footer", () => {
+    expect(section(render("nb"), "contact")).not.toContain("back-to-top");
+  });
+});

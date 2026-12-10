@@ -2,6 +2,7 @@ import type { PageData } from "./types";
 import { UI } from "./i18n";
 import { SiteHeader } from "./components/SiteHeader";
 import { SiteFooter } from "./components/SiteFooter";
+import { BackToTop } from "./components/BackToTop";
 import { GameCard } from "./components/GameCard";
 import { createLocalProgressStore, type ProgressStore } from "./games/progressStore";
 
@@ -36,6 +37,7 @@ export function GamesPage({ lang, shared, text, games, progressStore = browserPr
                 </li>
               ))}
             </ol>
+            <BackToTop label={UI[lang].backToTop} />
           </section>
         )}
       </main>
