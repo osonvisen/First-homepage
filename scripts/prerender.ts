@@ -11,6 +11,7 @@ import { ROUTES, pagePath, postPath } from "../src/routes.ts";
 import { SITE, buildHead, buildPostHead } from "./head.ts";
 import { buildSitemap } from "./sitemap.ts";
 import { gamesMarkdown } from "./gamesMarkdown.ts";
+import { blogMarkdown } from "./blogMarkdown.ts";
 import { UI } from "../src/i18n.ts";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -124,6 +125,8 @@ ${projectsMd(en)}
 
 ${gamesMarkdown(en)}
 
+${blogMarkdown(en)}
+
 ## Experience and education
 ${experienceMd(en)}
 
@@ -184,6 +187,6 @@ const profile = {
 writeFileSync(join(DIST, "profile.json"), JSON.stringify(profile, null, 2));
 
 // ---------- sitemap.xml ----------
-writeFileSync(join(DIST, "sitemap.xml"), buildSitemap(shared.games ?? [], new Date().toISOString().slice(0, 10)));
+writeFileSync(join(DIST, "sitemap.xml"), buildSitemap(shared.games ?? [], publishedPosts, new Date().toISOString().slice(0, 10)));
 
 console.log(`Done: ${[...ROUTES.map(pagePath), ...publishedPosts.map(postPath)].join(", ")}, llms.txt, profile.json, sitemap.xml${shared.image ? ", portraits" : ""}`);
