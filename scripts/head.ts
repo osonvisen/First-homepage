@@ -28,6 +28,11 @@ function personJsonLd({ lang, shared, text }: PageData) {
   };
 }
 
+/** The person behind the page, linked to the front page in the given language. */
+function authorJsonLd(name: string, lang: Lang) {
+  return { "@type": "Person", name, url: `${SITE}${pagePath({ page: "home", lang })}` };
+}
+
 // How demanding a game is (1–3), in the words schema.org consumers expect for educationalLevel.
 const EDUCATIONAL_LEVELS: Record<Difficulty, string> = { 1: "Beginner", 2: "Intermediate", 3: "Advanced" };
 
@@ -39,7 +44,7 @@ function gamesJsonLd(page: PageData, name: string) {
     description: page.text.gamesPageIntro,
     url: `${SITE}${pagePath({ page: "games", lang: page.lang })}`,
     inLanguage: page.lang,
-    author: { "@type": "Person", name: page.shared.name, url: `${SITE}${pagePath({ page: "home", lang: page.lang })}` },
+    author: authorJsonLd(page.shared.name, page.lang),
     mainEntity: {
       "@type": "ItemList",
       itemListOrder: "https://schema.org/ItemListOrderAscending",
@@ -66,6 +71,45 @@ function gamesJsonLd(page: PageData, name: string) {
   };
 }
 
+/** The blog with every post in both languages, like the list on the page. */
+function blogJsonLd(page: PageData, name: string) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Blog",
+    name,
+    description: page.text.blogPageIntro,
+    url: `${SITE}${pagePath({ page: "blog", lang: page.lang })}`,
+    inLanguage: page.lang,
+    author: authorJsonLd(page.shared.name, page.lang),
+    blogPost: page.posts.map((post) => ({
+      "@type": "BlogPosting",
+      headline: post.title,
+      url: `${SITE}${postPath(post)}`,
+      datePublished: post.date,
+      inLanguage: post.lang,
+    })),
+  };
+}
+
+function postJsonLd(post: PostMeta, authorName: string) {
+  const url = `${SITE}${postPath(post)}`;
+  return {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    headline: post.title,
+    description: post.summary,
+    url,
+    mainEntityOfPage: url,
+    datePublished: post.date,
+    inLanguage: post.lang,
+    keywords: post.tags.length > 0 ? post.tags : undefined,
+    author: authorJsonLd(authorName, post.lang),
+    // The same picture as og:image, since posts have no image of their own yet.
+    image: `${SITE}/og.png`,
+    isPartOf: { "@type": "Blog", url: `${SITE}${pagePath({ page: "blog", lang: post.lang })}` },
+  };
+}
+
 // ---------- What differs between the pages ----------
 interface PageMeta { title: string; description: string; ogType: "profile" | "website" | "article"; structuredData?: object }
 
@@ -87,6 +131,7 @@ const META: Record<PageKind, (page: PageData) => PageMeta> = {
     title: `${UI[page.lang].blogPage.documentTitle} – ${page.shared.name}`,
     description: page.text.blogPageIntro ?? "",
     ogType: "website",
+    structuredData: blogJsonLd(page, UI[page.lang].blogPage.documentTitle),
   }),
 };
 
@@ -97,7 +142,12 @@ export function buildHead(route: Route, page: PageData): string {
 
 /** A post exists in one language only, so it has no hreflang alternates. */
 export function buildPostHead(post: PostMeta, page: PageData): string {
-  const meta: PageMeta = { title: `${post.title} – ${page.shared.name}`, description: post.summary, ogType: "article" };
+  const meta: PageMeta = {
+    title: `${post.title} – ${page.shared.name}`,
+    description: post.summary,
+    ogType: "article",
+    structuredData: postJsonLd(post, page.shared.name),
+  };
   return headTags(meta, postPath(post), post.lang);
 }
 
