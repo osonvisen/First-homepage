@@ -32,7 +32,7 @@ export const UI = {
     portraitAlt: (name: string) => `Portrett av ${name}`,
     dateLocale: "nb-NO",
     blogPage: { title: "Blogg", documentTitle: "Blogg", noPosts: "Ingen innlegg ennå." },
-    blogPost: { allPosts: "Alle innlegg", tags: "Tagger", moreOn: (host: string) => `Mer på ${host}` },
+    blogPost: { allPosts: "Alle innlegg", tags: "Tagger", moreOn: (host: string) => `Mer på ${host}`, codeExample: "Kodeeksempel", table: "Tabell" },
     gamesPage: {
       title: "Spill",
       documentTitle: "SQL- og Python-spill",
@@ -77,7 +77,7 @@ export const UI = {
     portraitAlt: (name: string) => `Portrait of ${name}`,
     dateLocale: "en-GB",
     blogPage: { title: "Blog", documentTitle: "Blog", noPosts: "No posts yet." },
-    blogPost: { allPosts: "All posts", tags: "Tags", moreOn: (host: string) => `More on ${host}` },
+    blogPost: { allPosts: "All posts", tags: "Tags", moreOn: (host: string) => `More on ${host}`, codeExample: "Code example", table: "Table" },
     gamesPage: {
       title: "Games",
       documentTitle: "SQL and Python games",

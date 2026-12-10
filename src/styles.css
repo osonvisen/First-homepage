@@ -253,8 +253,9 @@ h3 { font-family: var(--f-body); font-weight: 600; font-size: 1.2rem; line-heigh
 .prose li + li { margin-top: .35em; }
 .prose blockquote { padding: 4px 0 4px 18px; border-left: 3px solid var(--amber-fill); color: var(--text-soft); }
 .prose code { font: .9em var(--f-mono); padding: .1em .35em; border-radius: 6px; background: var(--surface); border: 1px solid var(--line); }
-/* Wraps instead of scrolling sideways, so no scroll area has to be reachable by keyboard. */
-.prose pre { padding: 16px 18px; border-radius: var(--r); background: var(--surface); border: 1px solid var(--line); white-space: pre-wrap; overflow-wrap: anywhere; }
+/* Code and tables keep their width and scroll sideways; markdown.ts makes the area focusable. */
+.prose .scroll-area { overflow-x: auto; }
+.prose pre { padding: 16px 18px; border-radius: var(--r); background: var(--surface); border: 1px solid var(--line); }
 .prose pre code { padding: 0; border: 0; background: none; font-size: .875rem; }
 .prose img { max-width: 100%; height: auto; border-radius: var(--r); }
 .prose hr { border: 0; border-top: 1px solid var(--line); }

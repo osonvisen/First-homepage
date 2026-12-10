@@ -43,7 +43,7 @@ export function postsPlugin(postsDir: string): Plugin {
         const slug = id.slice(resolved(POST_PREFIX).length);
         const post = readPosts((file) => this.addWatchFile(file)).find((p) => p.slug === slug);
         if (!post) throw new Error(`No published post with the slug «${slug}»`);
-        return `export default ${JSON.stringify(markdownToHtml(post.body))};`;
+        return `export default ${JSON.stringify(markdownToHtml(post.body, post.lang))};`;
       }
       return undefined;
     },
