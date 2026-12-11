@@ -3,6 +3,8 @@ import { describe, expect, it } from "vitest";
 import { renderToString } from "react-dom/server";
 import App from "../src/App.tsx";
 import type { GameCard, GameId, Lang, PageData } from "../src/types.ts";
+import type { PostDate, PostSlug } from "../src/blog/post.ts";
+import type { PostMeta } from "../src/blog/posts.ts";
 
 const card = (id: string, available: boolean): GameCard => ({
   id: id as GameId,
@@ -81,5 +83,35 @@ describe("App back to top", () => {
 
   it("leaves it out of the contact section, which sits just above the footer", () => {
     expect(section(render("nb"), "contact")).not.toContain("back-to-top");
+  });
+});
+
+describe("App latest posts", () => {
+  const post = (slug: string, lang: Lang): PostMeta =>
+    ({ slug: slug as PostSlug, title: `Post ${slug}`, date: "2026-12-10" as PostDate, lang, summary: "S", tags: [] });
+  const withPosts = (lang: Lang, posts: PostMeta[]) => {
+    const page: PageData = { lang, shared: { name: "Test Person" }, text: { role: "Developer" }, games: [], posts };
+    return renderToString(<App {...page} />);
+  };
+  const latest = (html: string) => html.match(/<section[^>]*id="latest-posts"[\s\S]*?<\/section>/)?.[0] ?? "";
+
+  it("shows the three newest posts, in the order given, with titles as h3", () => {
+    const section = latest(withPosts("nb", [post("a", "nb"), post("b", "en"), post("c", "nb"), post("d", "nb")]));
+    expect([...section.matchAll(/<h3><a href="[^"]+" hrefLang="\w+">Post (\w)<\/a><\/h3>/g)].map((m) => m[1])).toEqual(["a", "b", "c"]);
+  });
+
+  it("links to every post on the blog page in the same language", () => {
+    // React puts <!-- --> between the label and the arrow, since they are two text nodes.
+    expect(latest(withPosts("en", [post("a", "nb")]))).toMatch(/<a class="button outline" href="\/en\/blog\/">All posts(<!-- -->)? →<\/a>/);
+  });
+
+  it("sits after the games and before the contact section", () => {
+    const html = withPosts("nb", [post("a", "nb")]);
+    expect(html.indexOf('id="latest-posts"')).toBeLessThan(html.indexOf('id="contact"'));
+    expect(html.indexOf('id="games"')).toBeLessThan(html.indexOf('id="latest-posts"'));
+  });
+
+  it("is left out when there are no posts", () => {
+    expect(withPosts("nb", [])).not.toContain("latest-posts");
   });
 });

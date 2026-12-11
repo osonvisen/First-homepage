@@ -25,7 +25,7 @@ export function BlogPage({ lang, shared, text, posts }: PageData) {
           <div className="section">
             <ul className="post-list">
               {posts.map((post) => (
-                <li key={post.slug}><PostListItem post={post} pageLang={lang} /></li>
+                <li key={post.slug}><PostListItem post={post} pageLang={lang} headingLevel={2} /></li>
               ))}
             </ul>
             <BackToTop label={ui.backToTop} />

@@ -229,13 +229,13 @@ h3 { font-family: var(--f-body); font-weight: 600; font-size: 1.2rem; line-heigh
 .post-list { list-style: none; display: flex; flex-direction: column; gap: 16px; max-width: 72ch; }
 .post-item { position: relative; display: flex; flex-direction: column; gap: 8px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 20px 24px; }
 .post-item:hover { border-color: var(--line-strong); }
-.post-item h2 { font-size: 1.4rem; }
+.post-item :is(h2, h3) { font-family: var(--f-body); font-weight: 600; font-size: 1.3rem; line-height: 1.3; }
 .post-item h2::before { content: none; }
-.post-item h2 a { color: inherit; text-decoration: none; }
+.post-item :is(h2, h3) a { color: inherit; text-decoration: none; }
 /* The whole card is the click target, not just the title. */
-.post-item h2 a::after { content: ""; position: absolute; inset: 0; border-radius: var(--r); }
+.post-item :is(h2, h3) a::after { content: ""; position: absolute; inset: 0; border-radius: var(--r); }
 .post-item:has(a:focus-visible) { outline: 3px solid var(--focus); outline-offset: 3px; }
-.post-item h2 a:focus-visible { outline: none; }
+.post-item :is(h2, h3) a:focus-visible { outline: none; }
 .post-item .meta { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 .post-lang { padding: 2px 8px; border: 1px solid var(--line-strong); border-radius: 999px; font-size: 12px; }
 .post { display: flex; flex-direction: column; gap: 32px; max-width: 72ch; }

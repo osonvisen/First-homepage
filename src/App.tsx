@@ -5,6 +5,7 @@ import { EmailReveal } from "./components/EmailReveal";
 import { SiteHeader } from "./components/SiteHeader";
 import { SiteFooter } from "./components/SiteFooter";
 import { BackToTop } from "./components/BackToTop";
+import { LatestPosts } from "./components/LatestPosts";
 import { pagePath } from "./routes";
 import { CV_PATHS } from "./cv.ts";
 
@@ -18,7 +19,7 @@ function shortHash(s: string) {
   return (h >>> 0).toString(16).padStart(8, "0").slice(0, 7);
 }
 
-export default function App({ lang, shared, text, portrait, games }: PageData) {
+export default function App({ lang, shared, text, portrait, games, posts }: PageData) {
   const ui = UI[lang];
   const cvPath = CV_PATHS[lang];
   const [firstName, ...rest] = shared.name.split(" ");
@@ -151,6 +152,8 @@ export default function App({ lang, shared, text, portrait, games }: PageData) {
             <BackToTop label={ui.backToTop} />
           </section>
         )}
+
+        <LatestPosts lang={lang} posts={posts} />
 
         <section className="contact" id="contact" aria-labelledby="contact-heading">
           <div className="contact-text">
