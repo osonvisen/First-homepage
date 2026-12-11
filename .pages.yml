@@ -1,9 +1,18 @@
 # Pages CMS configuration (https://pagescms.org)
 # "shared" applies to both languages. "norwegian" and "english" use the same fields, one per language.
 # Field names are English (code); labels are Norwegian (what you see in the editor).
+# The first library is the default for every field that does not pick one (the portrait).
+# Blog images get their own folder, with an absolute path so they work from /blogg/<slug>/.
 media:
-  input: public/media
-  output: media
+  - name: images
+    label: Bilder
+    input: public/media
+    output: media
+  - name: blog
+    label: Bloggbilder
+    input: public/media/blog
+    output: /media/blog
+    categories: [image]
 
 content:
   - name: shared
@@ -85,6 +94,7 @@ content:
       - { name: gamesIntro, label: Spill – undertekst på forsiden, type: string }
       - { name: gamesPageIntro, label: Spillsiden – innledning, type: text }
       - { name: progressNote, label: Spillsiden – om lagring av fremgang, type: text }
+      - { name: blogPageIntro, label: Bloggen – innledning, type: text }
       - name: games
         label: Spill – tekst
         type: object
@@ -111,3 +121,37 @@ content:
     path: src/content/en.json
     format: json
     fields: *textFields
+
+  - name: blog
+    label: Blogg
+    type: collection
+    path: src/content/posts
+    # The file name is the post's URL (/blogg/<file name>/), so it comes from the title only, not the date.
+    # The build turns æ, ø and å into ae, o and a and stops on anything else outside a–z, 0–9 and hyphens.
+    filename: "{primary}.md"
+    view:
+      fields: [title, date, lang, draft]
+      primary: title
+      default: { sort: date, order: desc }
+    fields:
+      - { name: title, label: Tittel, type: string, required: true, description: "Blir også adressen til innlegget. Ikke endre filnavnet etter at innlegget er publisert." }
+      - { name: date, label: Dato, type: date, required: true, options: { format: yyyy-MM-dd } }
+      - name: lang
+        label: Språk
+        type: select
+        required: true
+        default: nb
+        description: "Innlegget skrives på ett språk og vises på både norsk og engelsk bloggside, merket med språket."
+        options:
+          values:
+            - { name: nb, label: Norsk }
+            - { name: en, label: English }
+      - { name: summary, label: Ingress, type: text, required: true, description: "Én eller to setninger. Vises i lista, på forsiden og i RSS." }
+      - { name: tags, label: Tagger, type: string, list: true }
+      - name: link
+        label: Lenke (valgfri)
+        type: string
+        description: "For eksempel til prosjektet på GitHub."
+        pattern: { regex: '^(https?://\S+)?$', message: "Må starte med http:// eller https://" }
+      - { name: draft, label: Kladd, type: boolean, default: true, description: "Slå av for å publisere. Kladder kommer ikke med på siden, i RSS eller i sitemap." }
+      - { name: body, label: Tekst, type: rich-text, options: { format: markdown, media: blog } }

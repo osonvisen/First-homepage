@@ -30,6 +30,22 @@ describe("SiteHeader", () => {
     expect(renderToString(<SiteHeader lang="nb" page="home" />)).not.toContain("aria-current");
   });
 
+  it("links «Blogg» in the menu to the blog in the same language", () => {
+    expect(renderToString(<SiteHeader lang="nb" page="home" />)).toMatch(/<a href="\/blogg\/"[^>]*>Blogg<\/a>/);
+    expect(renderToString(<SiteHeader lang="en" page="home" />)).toMatch(/<a href="\/en\/blog\/"[^>]*>Blog<\/a>/);
+  });
+
+  it("marks the blog as the current page on the list, and as the current section on a post", () => {
+    expect(renderToString(<SiteHeader lang="nb" page="blog" />)).toContain('<a href="/blogg/" aria-current="page">');
+    expect(renderToString(<SiteHeader lang="nb" page="post" />)).toContain('<a href="/blogg/" aria-current="true">');
+    expect(renderToString(<SiteHeader lang="nb" page="post" />).match(/aria-current/g)).toHaveLength(1);
+  });
+
+  it("switches language from a post to the blog in the other language", () => {
+    expect(languageLink(renderToString(<SiteHeader lang="nb" page="post" />))).toBe("/en/blog/");
+    expect(languageLink(renderToString(<SiteHeader lang="en" page="blog" />))).toBe("/blogg/");
+  });
+
   it("switches language between the front pages", () => {
     expect(languageLink(renderToString(<SiteHeader lang="nb" page="home" />))).toBe("/en/");
     expect(languageLink(renderToString(<SiteHeader lang="en" page="home" />))).toBe("/");

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { findRoute, pagePath, ROUTES } from "../src/routes.ts";
+import { findPost, findRoute, pagePath, postPath, ROUTES } from "../src/routes.ts";
+import type { PostSlug } from "../src/blog/post.ts";
 
 describe("findRoute", () => {
   it.each([
@@ -7,6 +8,8 @@ describe("findRoute", () => {
     ["/en/", { page: "home", lang: "en" }],
     ["/spill/", { page: "games", lang: "nb" }],
     ["/en/games/", { page: "games", lang: "en" }],
+    ["/blogg/", { page: "blog", lang: "nb" }],
+    ["/en/blog/", { page: "blog", lang: "en" }],
   ])("finds the page for %s", (path, route) => {
     expect(findRoute(path)).toEqual(route);
   });
@@ -24,6 +27,24 @@ describe("findRoute", () => {
   });
 
   it("has a page for every language", () => {
-    expect(ROUTES).toHaveLength(4);
+    expect(ROUTES).toHaveLength(6);
+  });
+});
+
+describe("posts", () => {
+  const kotlin = { lang: "nb" as const, slug: "laerer-kotlin" as PostSlug };
+  const spring = { lang: "en" as const, slug: "spring-boot" as PostSlug };
+
+  it("puts a post under the blog list in its own language", () => {
+    expect(postPath(kotlin)).toBe("/blogg/laerer-kotlin/");
+    expect(postPath(spring)).toBe("/en/blog/spring-boot/");
+  });
+
+  it.each(["/blogg/laerer-kotlin", "/blogg/laerer-kotlin/", "/blogg/laerer-kotlin/index.html"])("finds the post at %s", (path) => {
+    expect(findPost(path, [spring, kotlin])).toBe(kotlin);
+  });
+
+  it.each(["/en/blog/laerer-kotlin/", "/blogg/", "/blogg/spring-boot/", "/laerer-kotlin/"])("does not find a post at %s", (path) => {
+    expect(findPost(path, [spring, kotlin])).toBeUndefined();
   });
 });

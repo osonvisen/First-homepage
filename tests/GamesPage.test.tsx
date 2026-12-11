@@ -20,6 +20,7 @@ const page = (lang: Lang, games: GameCard[]): PageData => ({
   shared: { name: "Test Person" },
   text: { role: "Developer", gamesPageIntro: "Optional games for students.", progressNote: "Saved only in this browser." },
   games,
+  posts: [],
 });
 
 const render = (lang: Lang, games: GameCard[]) => renderToString(<GamesPage {...page(lang, games)} />);

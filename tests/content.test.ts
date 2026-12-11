@@ -7,6 +7,7 @@ import shared from "../src/content/shared.json";
 import nb from "../src/content/nb.json";
 import en from "../src/content/en.json";
 import { DIFFICULTY_LEVELS } from "../src/games/catalog.ts";
+import type { Post } from "../src/blog/post.ts";
 
 const DIFFICULTIES: readonly unknown[] = DIFFICULTY_LEVELS;
 const LANGUAGES: unknown[] = ["SQL", "Python + SQL"];
@@ -16,17 +17,26 @@ const FOLDER_NAME = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const gameIds = shared.games.map((g) => g.id);
 
 // Only the parts of the Pages CMS config this test reads.
-interface CmsField { name: string; fields?: CmsField[]; options?: { values?: (string | { name: string })[] } }
-interface CmsConfig { content: { name: string; fields?: CmsField[] }[] }
+interface CmsField {
+  name: string;
+  type?: string;
+  default?: unknown;
+  fields?: CmsField[];
+  pattern?: { regex: string };
+  options?: { values?: (string | { name: string })[]; format?: string; media?: string };
+}
+interface CmsMedia { name: string; input: string; output: string }
+interface CmsConfig { media: CmsMedia[]; content: { name: string; path?: string; filename?: string; fields?: CmsField[] }[] }
 
 const cms = parse(readFileSync(new URL("../.pages.yml", import.meta.url), "utf8")) as CmsConfig;
 const fieldNamed = (fields: CmsField[] | undefined, name: string) => fields?.find((f) => f.name === name);
 
+const cmsOptionNames = (field: CmsField | undefined) => (field?.options?.values ?? []).map((v) => (typeof v === "string" ? v : v.name));
+
 /** The ids the editor can choose from for a game text, in the given content entry. */
 function cmsGameIdOptions(entry: string): string[] {
   const games = fieldNamed(cms.content.find((c) => c.name === entry)?.fields, "games");
-  const values = fieldNamed(games?.fields, "id")?.options?.values ?? [];
-  return values.map((v) => (typeof v === "string" ? v : v.name));
+  return cmsOptionNames(fieldNamed(games?.fields, "id"));
 }
 
 describe("games in shared.json", () => {
@@ -76,6 +86,10 @@ describe.each([
     }
   });
 
+  it("has an intro for the blog", () => {
+    expect(content.blogPageIntro.trim()).not.toBe("");
+  });
+
   it("has an intro and a note on where progress is saved", () => {
     expect(content.gamesPageIntro.trim()).not.toBe("");
     expect(content.progressNote.trim()).not.toBe("");
@@ -85,5 +99,53 @@ describe.each([
 describe.each(["norwegian", "english"])("game text select in .pages.yml (%s)", (entry) => {
   it("offers exactly the game ids in shared.json", () => {
     expect([...cmsGameIdOptions(entry)].sort()).toEqual([...gameIds].sort());
+  });
+});
+
+describe("blog collection in .pages.yml", () => {
+  const blog = cms.content.find((c) => c.name === "blog");
+  const field = (name: string) => fieldNamed(blog?.fields, name);
+
+  // Every field of a post except the slug, which comes from the file name. Typed against Post, so a new
+  // field there does not compile until it is listed here, and then this test asks for it in .pages.yml.
+  const POST_FIELDS: Record<Exclude<keyof Post, "slug">, true> = {
+    title: true, date: true, lang: true, summary: true, tags: true, link: true, draft: true, body: true,
+  };
+
+  it("edits exactly the fields a post has", () => {
+    expect((blog?.fields ?? []).map((f) => f.name).sort()).toEqual(Object.keys(POST_FIELDS).sort());
+  });
+
+  it("saves posts where the build reads them, named after the title only", () => {
+    expect(blog?.path).toBe("src/content/posts");
+    expect(blog?.filename).toBe("{primary}.md");
+  });
+
+  it("offers exactly the site's languages", () => {
+    expect(cmsOptionNames(field("lang"))).toEqual(["nb", "en"]);
+  });
+
+  it("saves the date and the text in the formats the build reads", () => {
+    expect(field("date")?.options?.format).toBe("yyyy-MM-dd");
+    expect(field("body")).toMatchObject({ type: "rich-text", options: { format: "markdown" } });
+  });
+
+  it("starts a new post as a draft", () => {
+    expect(field("draft")?.default).toBe(true);
+  });
+
+  it("accepts the same links as the build, and an empty one", () => {
+    const pattern = new RegExp(field("link")?.pattern?.regex ?? "");
+    for (const link of ["", "https://github.com/example/todo", "http://example.no"]) expect(pattern.test(link)).toBe(true);
+    for (const link of ["javascript:alert(1)", "github.com/example", "https://a b"]) expect(pattern.test(link)).toBe(false);
+  });
+
+  it("puts blog images in their own library, with an absolute path that works from a post page", () => {
+    expect(field("body")?.options?.media).toBe("blog");
+    expect(cms.media.find((m) => m.name === "blog")).toMatchObject({ input: "public/media/blog", output: "/media/blog" });
+  });
+
+  it("keeps the portrait's library first, so the portrait field still uses it", () => {
+    expect(cms.media[0]).toMatchObject({ input: "public/media", output: "media" });
   });
 });

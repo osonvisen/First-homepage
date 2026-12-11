@@ -6,10 +6,13 @@ import { join, dirname } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import sharp from "sharp";
 import type { Experience, Link, PageData, Project, StackGroup } from "../src/types.ts";
-import { ROUTES, pagePath, type Route } from "../src/routes.ts";
-import { SITE, buildHead } from "./head.ts";
+import type { PostMeta } from "../src/blog/posts.ts";
+import { ROUTES, RSS_PATH, pagePath, postPath } from "../src/routes.ts";
+import { SITE, buildHead, buildPostHead } from "./head.ts";
 import { buildSitemap } from "./sitemap.ts";
 import { gamesMarkdown } from "./gamesMarkdown.ts";
+import { blogMarkdown } from "./blogMarkdown.ts";
+import { buildRss } from "./rss.ts";
 import { UI } from "../src/i18n.ts";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -17,7 +20,7 @@ const DIST = join(ROOT, "dist");
 // Same line as in index.html. Loads Google Analytics after consent (see public/analytics.js).
 const ANALYTICS_TAG = '<script src="/analytics.js" defer></script>';
 
-const { render, pageData } = await import(pathToFileURL(join(ROOT, "dist-ssr", "entry-server.js")).href);
+const { render, renderPost, pageData, posts } = await import(pathToFileURL(join(ROOT, "dist-ssr", "entry-server.js")).href);
 const template = readFileSync(join(DIST, "index.html"), "utf8");
 
 const nb: PageData = pageData("nb");
@@ -45,19 +48,29 @@ if (shared.image) {
   }
 }
 
-// ---------- HTML per page and language ----------
-function renderPage(route: Route) {
-  const page: PageData = pageData(route.lang);
+// ---------- HTML per page and language, and per post ----------
+function fillTemplate(page: PageData, head: string, app: string) {
   return template
     .replace('<html lang="nb">', `<html lang="${page.lang}">`)
-    .replace("<!--head-->", buildHead(route, page))
-    .replace("<!--app-->", render(route));
+    .replace("<!--head-->", head)
+    .replace("<!--app-->", app);
+}
+
+function writePage(path: string, html: string) {
+  const file = join(DIST, path, "index.html");
+  mkdirSync(dirname(file), { recursive: true });
+  writeFileSync(file, html);
 }
 
 for (const route of ROUTES) {
-  const file = join(DIST, pagePath(route), "index.html");
-  mkdirSync(dirname(file), { recursive: true });
-  writeFileSync(file, renderPage(route));
+  const page: PageData = pageData(route.lang);
+  writePage(pagePath(route), fillTemplate(page, buildHead(route, page), render(route)));
+}
+
+const publishedPosts: PostMeta[] = posts;
+for (const post of publishedPosts) {
+  const page: PageData = pageData(post.lang);
+  writePage(postPath(post), fillTemplate(page, buildPostHead(post, page), await renderPost(post)));
 }
 
 // ---------- Analytics on game pages ----------
@@ -112,6 +125,8 @@ ${emailText ? `- Email: ${emailText}\n` : ""}- GitHub: ${linkTo("github") ?? ""}
 ${projectsMd(en)}
 
 ${gamesMarkdown(en)}
+
+${blogMarkdown(en)}
 
 ## Experience and education
 ${experienceMd(en)}
@@ -173,6 +188,14 @@ const profile = {
 writeFileSync(join(DIST, "profile.json"), JSON.stringify(profile, null, 2));
 
 // ---------- sitemap.xml ----------
-writeFileSync(join(DIST, "sitemap.xml"), buildSitemap(shared.games ?? [], new Date().toISOString().slice(0, 10)));
+writeFileSync(join(DIST, "sitemap.xml"), buildSitemap(shared.games ?? [], publishedPosts, new Date().toISOString().slice(0, 10)));
 
-console.log(`Done: ${ROUTES.map(pagePath).join(", ")}, llms.txt, profile.json, sitemap.xml${shared.image ? ", portraits" : ""}`);
+// ---------- rss.xml ----------
+// One feed in both languages, so the channel text is in both.
+const rssChannel = {
+  title: `${UI.nb.blogPage.title} / ${UI.en.blogPage.title} – ${shared.name}`,
+  description: [nb.text.blogPageIntro, en.text.blogPageIntro].filter(Boolean).join(" / "),
+};
+writeFileSync(join(DIST, RSS_PATH), buildRss(publishedPosts, rssChannel));
+
+console.log(`Done: ${[...ROUTES.map(pagePath), ...publishedPosts.map(postPath)].join(", ")}, llms.txt, profile.json, sitemap.xml, rss.xml${shared.image ? ", portraits" : ""}`);

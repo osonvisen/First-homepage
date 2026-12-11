@@ -57,8 +57,9 @@
 /* Keeps anchor targets and focused elements clear of the sticky header (WCAG 2.4.11). --header-height
    is measured by SiteHeader; the fallback covers the first scroll before the script has run. */
 html { --header-height: 66px; scroll-padding-top: calc(var(--header-height) + 16px); scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
-@media (max-width: 860px) { html { --header-height: 144px; } }
-@media (max-width: 360px) { html { --header-height: 194px; } }
+@media (max-width: 860px) { html { --header-height: 117px; } }
+@media (max-width: 520px) { html { --header-height: 161px; } }
+@media (max-width: 340px) { html { --header-height: 211px; } }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation: none !important; transition: none !important; } }
 body {
   margin: 0;
@@ -91,9 +92,12 @@ ul, ol, dl, dd { margin: 0; padding: 0; }
 .header-inner { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 64px; flex-wrap: wrap; padding-block: 8px; }
 .brand { display: inline-flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; font-family: var(--f-mono); font-weight: 500; font-size: 15px; }
 .brand-logo { width: 34px; height: 34px; }
-.main-nav ul { list-style: none; display: flex; flex-wrap: wrap; gap: 4px 20px; }
-.main-nav a { color: var(--text-soft); text-decoration: none; font-family: var(--f-mono); font-size: 14px; padding: 6px 0; display: inline-block; }
+/* The negative margin lines the text up with the page edge despite the links' side padding. */
+.main-nav ul { list-style: none; display: flex; flex-wrap: wrap; column-gap: 12px; margin-inline: -4px; }
+/* 44 px tall click targets from padding, not from bigger text. */
+.main-nav a { color: var(--text-soft); text-decoration: none; font-family: var(--f-mono); font-size: 14px; display: inline-flex; align-items: center; min-height: 44px; padding-inline: 4px; }
 .main-nav a:hover { color: var(--lilac); text-decoration: underline; }
+.main-nav a[aria-current] { color: var(--text); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
 .header-tools { display: flex; gap: 8px; }
 .pill {
   display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 6px 14px;
@@ -104,7 +108,9 @@ ul, ol, dl, dd { margin: 0; padding: 0; }
 .theme-icon { width: 14px; height: 14px; border-radius: 50%; border: 2px solid currentColor; display: inline-block; }
 .theme-system { background: linear-gradient(90deg, currentColor 50%, transparent 50%); }
 .theme-dark { background: currentColor; }
-@media (max-width: 860px) { .main-nav { order: 3; width: 100%; } .main-nav ul { gap: 2px 16px; } }
+@media (max-width: 860px) { .main-nav { order: 3; width: 100%; } .main-nav ul { column-gap: 8px; } }
+/* Six items do not fit on one line here, so two even rows of three instead of one left alone. */
+@media (max-width: 520px) { .main-nav ul { display: grid; grid-template-columns: repeat(3, max-content); column-gap: 12px; } }
 
 /* Content */
 .main { display: flex; flex-direction: column; gap: 88px; padding-block: 56px 72px; }
@@ -146,7 +152,8 @@ h1 em { font-style: normal; color: var(--amber-text); }
 h2 { font-family: var(--f-display); font-weight: 700; font-size: clamp(1.6rem, 3vw, 2rem); letter-spacing: -0.01em; font-variation-settings: "SOFT" 100, "WONK" 1; }
 h2::before { content: "## "; font-family: var(--f-mono); font-weight: 400; font-size: .7em; color: var(--muted); }
 .command { font: 400 13px var(--f-mono); color: var(--muted); }
-.back-to-top { align-self: flex-end; display: inline-flex; align-items: center; min-height: 44px; padding-inline: 10px; font: 400 13px var(--f-mono); color: var(--muted); text-decoration: none; }
+/* A flex container drops the space inside the arrow span, so the gap keeps arrow and text apart (also in .quiet-link). */
+.back-to-top { align-self: flex-end; display: inline-flex; align-items: center; gap: .6ch; min-height: 44px; padding-inline: 10px; font: 400 13px var(--f-mono); color: var(--muted); text-decoration: none; }
 .back-to-top:hover { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
 h3 { font-family: var(--f-body); font-weight: 600; font-size: 1.2rem; line-height: 1.3; }
 
@@ -223,6 +230,44 @@ h3 { font-family: var(--f-body); font-weight: 600; font-size: 1.2rem; line-heigh
 .path-card .progress-started { color: #ffd34d; }
 .path-card .progress-solved { color: #1b1d2a; background: #a3a5ff; padding: 2px 10px; border-radius: 999px; }
 .progress-note { max-width: 62ch; padding: 12px 16px; border-left: 3px solid var(--amber-fill); background: var(--surface); color: var(--text-soft); border-radius: 0 var(--r) var(--r) 0; }
+
+/* Blog */
+.post-list { list-style: none; display: flex; flex-direction: column; gap: 16px; max-width: 72ch; }
+.post-item { position: relative; display: flex; flex-direction: column; gap: 8px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 20px 24px; }
+.post-item:hover { border-color: var(--line-strong); }
+.post-item :is(h2, h3) { font-family: var(--f-body); font-weight: 600; font-size: 1.3rem; line-height: 1.3; }
+.post-item h2::before { content: none; }
+.post-item :is(h2, h3) a { color: inherit; text-decoration: none; }
+/* The whole card is the click target, not just the title. */
+.post-item :is(h2, h3) a::after { content: ""; position: absolute; inset: 0; border-radius: var(--r); }
+.post-item:has(a:focus-visible) { outline: 3px solid var(--focus); outline-offset: 3px; }
+.post-item :is(h2, h3) a:focus-visible { outline: none; }
+.post-item .meta { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.post-lang { padding: 2px 8px; border: 1px solid var(--line-strong); border-radius: 999px; font-size: 12px; }
+.post { display: flex; flex-direction: column; gap: 32px; max-width: 72ch; }
+.quiet-link { align-self: flex-start; display: inline-flex; align-items: center; gap: .6ch; min-height: 44px; font: 400 14px var(--f-mono); color: var(--text-soft); text-decoration: none; }
+.quiet-link:hover { color: var(--lilac); text-decoration: underline; }
+.post-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding-top: 24px; border-top: 1px solid var(--line); }
+.post-footer .tags { margin-top: 0; padding-top: 0; }
+.post > .back-to-top { align-self: flex-end; }
+
+/* Post text from Markdown */
+.prose { font-size: 1.0625rem; line-height: 1.7; }
+.prose > * + * { margin-top: 1.1em; }
+.prose h2 { font-size: 1.6rem; margin-top: 1.8em; }
+.prose h3 { margin-top: 1.5em; }
+.prose ul, .prose ol { padding-left: 1.4em; }
+.prose li + li { margin-top: .35em; }
+.prose blockquote { padding: 4px 0 4px 18px; border-left: 3px solid var(--amber-fill); color: var(--text-soft); }
+.prose code { font: .9em var(--f-mono); padding: .1em .35em; border-radius: 6px; background: var(--surface); border: 1px solid var(--line); }
+/* Code and tables keep their width and scroll sideways; markdown.ts makes the area focusable. */
+.prose .scroll-area { overflow-x: auto; }
+.prose pre { padding: 16px 18px; border-radius: var(--r); background: var(--surface); border: 1px solid var(--line); }
+.prose pre code { padding: 0; border: 0; background: none; font-size: .875rem; }
+.prose img { max-width: 100%; height: auto; border-radius: var(--r); }
+.prose hr { border: 0; border-top: 1px solid var(--line); }
+.prose table { border-collapse: collapse; }
+.prose th, .prose td { padding: 6px 10px; border: 1px solid var(--line); text-align: left; }
 /* Read by screen readers, not shown. */
 .visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .coming-soon { align-self: flex-start; font: 400 12px var(--f-pixel); padding: 6px 12px; border-radius: 999px; border: 1.5px dashed #c9cbe0; color: #c9cbe0; }

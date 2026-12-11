@@ -12,7 +12,7 @@ export function BackToTop({ label }: Props) {
 
   return (
     <a className="back-to-top" href={`#${TOP_ID}`} onClick={handleBackToTopClick}>
-      <span aria-hidden="true">↑ </span>{label}
+      <span aria-hidden="true">↑</span>{label}
     </a>
   );
 }

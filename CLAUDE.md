@@ -22,14 +22,21 @@ Rules for working in this repository, the website orjans.no. Read this before ev
 
 A step is done when:
 - `npm run build` passes (it runs `tsc`, the build and the prerender)
-- new behaviour has a test, once the repo has a test setup (see Testing)
+- `npm test` passes, and new behaviour has a test (see Testing)
 - no new `TODO`, commented-out code or unused code is left behind
 
 ## Stack
 
-- **Site:** React 19, TypeScript, Vite. Static site generation: `vite build`, then `vite build --ssr src/entry-server.tsx`, then `scripts/prerender.ts`, which writes the HTML for every page plus `llms.txt`, `profile.json`, `sitemap.xml` and the resized portraits. The browser hydrates with `hydrateRoot`.
+- **Site:** React 19, TypeScript, Vite. Static site generation: `vite build`, then `vite build --ssr src/entry-server.tsx`, then `scripts/prerender.ts`, which writes the HTML for every page and every blog post plus `llms.txt`, `profile.json`, `sitemap.xml`, `rss.xml` and the resized portraits. The browser hydrates with `hydrateRoot`.
 - **Hosting:** GitHub Pages from `main` through `.github/workflows/deploy.yml`, on the domain orjans.no. Cloudflare Workers builds a preview for every other branch (`wrangler.jsonc`).
 - **Content:** the text lives in `src/content/*.json` and is edited in Pages CMS (`.pages.yml`). When you add or rename a content field, update `.pages.yml` in the same step, so the field can be edited there.
+- **Blog:** posts are Markdown files with YAML front matter in `src/content/posts/`, written in the Pages CMS collection «Blogg».
+  - The file name is the slug and the URL (`/blogg/<slug>/` or `/en/blog/<slug>/`, after the post's language). Never rename a published post.
+  - `scripts/postsPlugin.ts` reads the posts at build time: `virtual:posts` has the published posts without bodies, newest first, and each post's HTML is its own lazy chunk. Any invalid post or duplicate slug stops the build.
+  - Markdown becomes HTML at build time only (`src/blog/markdown.ts`, with `marked`). Raw HTML is escaped and `javascript:`/`data:` links are dropped. Do not loosen this.
+  - Drafts (`draft: true`) never reach the site, `rss.xml`, `sitemap.xml` or `llms.txt`.
+  - Images go in `public/media/blog/`, linked as `/media/blog/<file>`. Give them descriptive file names (`kotlin-todo-app.png`, not `images.jpeg`) and alt text. A published post that links to a missing file under `/media/blog/` stops the build.
+  - Underline from Pages CMS (`++text++`) is shown as plain text, without `<u>`, since underlined text looks like a link.
 - **Games:** the games are built in the private `sql-games` repo and copied to `public/<game>/`. Never edit those files here. `scripts/prerender.ts` adds `analytics.js` to every game page at build time.
 - **Backend:** C#/.NET, if a server is ever needed. Do not add a Node backend.
 - Node runs `.ts` scripts directly, so imports use explicit `.ts`/`.tsx` extensions.
@@ -37,7 +44,7 @@ A step is done when:
 ## Language
 
 - Code, identifiers, comments, file names, branch names and commit messages: **English**.
-- The site exists in **Norwegian (bokmål)** at `/` and **English** at `/en/`. Every page and every piece of visible text exists in both. Interface text lives in `src/i18n.ts`, content in `src/content/nb.json` and `en.json`.
+- The site exists in **Norwegian (bokmål)** at `/` and **English** at `/en/`. Every page and every piece of visible text exists in both. Blog posts are the exception: each is written in one language, marked with `lang`, and both blog lists show every post with a language label. Interface text lives in `src/i18n.ts`, content in `src/content/nb.json` and `en.json`.
 
 ## Code style
 
@@ -50,7 +57,9 @@ A step is done when:
 
 ## Testing
 
-The repo has no tests yet. The first task that adds behaviour in TypeScript should add vitest, in the same way as `sql-games` (node environment by default, jsdom only for component tests). Test behaviour, not implementation.
+- Tests use vitest (`npm test`) and live in `tests/`. The environment is node by default; component tests that need the DOM start with `// @vitest-environment jsdom`.
+- Test behaviour, not implementation.
+- `tests/content.test.ts` and `tests/realPosts.test.ts` check the real content, the blog posts and `.pages.yml`. `deploy.yml` runs the tests before the build, so broken content stops the deploy instead of publishing a broken site.
 
 ## Privacy and security
 
@@ -61,7 +70,7 @@ The repo has no tests yet. The first task that adds behaviour in TypeScript shou
 
 ## Agents and search engines
 
-The site is made to be read by recruiters and AI agents. Keep the schema.org JSON-LD, `hreflang`, canonical links, `llms.txt`, `profile.json` and `sitemap.xml` in sync when pages are added or changed. A new page must be added to the sitemap and the prerender.
+The site is made to be read by recruiters and AI agents. Keep the schema.org JSON-LD, `hreflang`, canonical links, `llms.txt`, `profile.json` and `sitemap.xml` in sync when pages are added or changed. A new page must be added to the sitemap and the prerender. Blog posts are added to the sitemap, `llms.txt`, `rss.xml` and the `Blog`/`BlogPosting` JSON-LD automatically.
 
 ## Accessibility
 

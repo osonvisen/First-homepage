@@ -131,6 +131,7 @@
   "gamesIntro": "For studenter og andre SQL-nysgjerrige",
   "gamesPageIntro": "Frivillige spill for deg som vil bryne deg på SQL og Python. Jeg laget dem for studentene ved Gokstad Akademiet, men de er åpne for alle. Spill dem gjerne i rekkefølgen under, for hvert spill bygger litt på det forrige.",
   "progressNote": "Fremgangen din lagres bare i denne nettleseren på denne maskinen. Bytter du nettleser eller maskin, eller sletter nettleserdata, starter du på nytt. Fremgangen sendes ikke noe sted.",
+  "blogPageIntro": "Korte innlegg om det jeg lærer og bygger.",
   "games": [
     {
       "id": "fjordglimt",
