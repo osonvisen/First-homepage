@@ -57,8 +57,9 @@
 /* Keeps anchor targets and focused elements clear of the sticky header (WCAG 2.4.11). --header-height
    is measured by SiteHeader; the fallback covers the first scroll before the script has run. */
 html { --header-height: 66px; scroll-padding-top: calc(var(--header-height) + 16px); scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
-@media (max-width: 860px) { html { --header-height: 144px; } }
-@media (max-width: 360px) { html { --header-height: 194px; } }
+@media (max-width: 860px) { html { --header-height: 117px; } }
+@media (max-width: 520px) { html { --header-height: 161px; } }
+@media (max-width: 340px) { html { --header-height: 211px; } }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation: none !important; transition: none !important; } }
 body {
   margin: 0;
@@ -91,8 +92,10 @@ ul, ol, dl, dd { margin: 0; padding: 0; }
 .header-inner { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 64px; flex-wrap: wrap; padding-block: 8px; }
 .brand { display: inline-flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; font-family: var(--f-mono); font-weight: 500; font-size: 15px; }
 .brand-logo { width: 34px; height: 34px; }
-.main-nav ul { list-style: none; display: flex; flex-wrap: wrap; gap: 4px 20px; }
-.main-nav a { color: var(--text-soft); text-decoration: none; font-family: var(--f-mono); font-size: 14px; padding: 6px 0; display: inline-block; }
+/* The negative margin lines the text up with the page edge despite the links' side padding. */
+.main-nav ul { list-style: none; display: flex; flex-wrap: wrap; column-gap: 12px; margin-inline: -4px; }
+/* 44 px tall click targets from padding, not from bigger text. */
+.main-nav a { color: var(--text-soft); text-decoration: none; font-family: var(--f-mono); font-size: 14px; display: inline-flex; align-items: center; min-height: 44px; padding-inline: 4px; }
 .main-nav a:hover { color: var(--lilac); text-decoration: underline; }
 .main-nav a[aria-current] { color: var(--text); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
 .header-tools { display: flex; gap: 8px; }
@@ -105,7 +108,9 @@ ul, ol, dl, dd { margin: 0; padding: 0; }
 .theme-icon { width: 14px; height: 14px; border-radius: 50%; border: 2px solid currentColor; display: inline-block; }
 .theme-system { background: linear-gradient(90deg, currentColor 50%, transparent 50%); }
 .theme-dark { background: currentColor; }
-@media (max-width: 860px) { .main-nav { order: 3; width: 100%; } .main-nav ul { gap: 2px 16px; } }
+@media (max-width: 860px) { .main-nav { order: 3; width: 100%; } .main-nav ul { column-gap: 8px; } }
+/* Six items do not fit on one line here, so two even rows of three instead of one left alone. */
+@media (max-width: 520px) { .main-nav ul { display: grid; grid-template-columns: repeat(3, max-content); column-gap: 12px; } }
 
 /* Content */
 .main { display: flex; flex-direction: column; gap: 88px; padding-block: 56px 72px; }
