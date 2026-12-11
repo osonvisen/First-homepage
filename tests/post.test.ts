@@ -51,6 +51,17 @@ describe("parsePost", () => {
     expect(result.ok && result.value).toMatchObject({ tags: [], link: undefined, draft: false });
   });
 
+  it("reads a file the way Pages CMS writes it, with quoted date, block list and empty fields", () => {
+    const source = "---\ntitle: Jeg lærer Kotlin\ndate: '2026-12-10'\nlang: nb\nsummary: Fra C# til Kotlin.\ntags:\n  - Kotlin\n  - Spring Boot\nlink:\ndraft: false\n---\n## Første uke\n\nTekst.\n";
+    const result = parsePost("jeg-laerer-kotlin.md", source);
+    expect(result.ok && result.value).toMatchObject({ date: "2026-12-10", tags: ["Kotlin", "Spring Boot"], link: undefined, draft: false, body: "## Første uke\n\nTekst." });
+  });
+
+  it("treats empty tags as no tags", () => {
+    const result = parsePost("a.md", file("title: T\ndate: 2026-01-31\nlang: nb\nsummary: S\ntags:"));
+    expect(result.ok && result.value.tags).toEqual([]);
+  });
+
   it("reads a draft", () => {
     const result = parsePost("a.md", file(`${valid}\ndraft: true`));
     expect(result.ok && result.value.draft).toBe(true);

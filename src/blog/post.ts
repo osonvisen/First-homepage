@@ -43,7 +43,8 @@ export function parsePost(fileName: string, source: string): Result<Post, string
   const slug = slugFromFileName(fileName);
   const parts = FRONT_MATTER.exec(source);
   if (!parts) return fail([...(slug.ok ? [] : [slug.error]), `${fileName}: missing front matter between --- lines`]);
-  const data: Record<string, unknown> = parse(parts[1]) ?? {};
+  // An empty field in YAML («link:») is null. Treat it as left out, so the defaults below apply.
+  const data = Object.fromEntries(Object.entries(parse(parts[1]) ?? {}).filter(([, value]) => value !== null));
   const { title, date, lang, summary, tags = [], link, draft = false } = data;
 
   const errors = [
