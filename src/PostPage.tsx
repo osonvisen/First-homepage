@@ -21,7 +21,7 @@ export function PostPage({ lang, shared, post, html }: Props) {
       <main id="content" className="container main">
         <article className="post" aria-labelledby="post-title">
           <header className="page-head">
-            <a className="quiet-link" href={pagePath({ page: "blog", lang })}><span aria-hidden="true">← </span>{ui.blogPost.allPosts}</a>
+            <a className="quiet-link" href={pagePath({ page: "blog", lang })}><span aria-hidden="true">←</span>{ui.blogPost.allPosts}</a>
             <h1 id="post-title" className="page-title">{post.title}</h1>
             <p className="meta"><time dateTime={post.date}>{formatPostDate(post.date, ui.dateLocale)}</time></p>
             <p className="intro">{post.summary}</p>

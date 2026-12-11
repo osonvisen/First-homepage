@@ -33,8 +33,8 @@ describe("BackToTop", () => {
 
   it("reads only the label to screen readers, not the arrow", () => {
     const link = renderInPage();
-    expect(link.querySelector('[aria-hidden="true"]')?.textContent).toBe("↑ ");
-    expect(link.textContent).toBe("↑ Til toppen");
+    expect(link.querySelector('[aria-hidden="true"]')?.textContent).toBe("↑");
+    expect(link.textContent).toBe("↑Til toppen");
   });
 
   it("drops the section from the URL and moves focus to the top on click", () => {
