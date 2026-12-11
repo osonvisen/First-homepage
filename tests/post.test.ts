@@ -14,6 +14,14 @@ describe("slugFromFileName", () => {
     expect(slugFromFileName("lærer-kotlin-på-høsten.md")).toEqual({ ok: true, value: "laerer-kotlin-pa-hosten" });
   });
 
+  it("turns both a composed and a decomposed «å» into «a»", () => {
+    const composed = "p\u00e5-tur.md";
+    const decomposed = "pa\u030a-tur.md";
+    expect(composed).not.toBe(decomposed);
+    expect(slugFromFileName(composed)).toEqual({ ok: true, value: "pa-tur" });
+    expect(slugFromFileName(decomposed)).toEqual({ ok: true, value: "pa-tur" });
+  });
+
   it("turns capitals into small letters, also Æ, Ø and Å", () => {
     expect(slugFromFileName("Lærer-KOTLIN-ÆØÅ.md")).toEqual({ ok: true, value: "laerer-kotlin-aeoa" });
   });

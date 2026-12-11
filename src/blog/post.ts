@@ -30,7 +30,8 @@ const NORWEGIAN_LETTERS: Record<string, string> = { æ: "ae", ø: "o", å: "a" }
 
 /** «Lærer-Kotlin.md» becomes «laerer-kotlin». Anything else outside a–z, 0–9 and hyphens is an error. */
 export function slugFromFileName(fileName: string): Result<PostSlug, string> {
-  const slug = fileName.replace(/\.md$/, "").toLowerCase().replace(/[æøå]/g, (letter) => NORWEGIAN_LETTERS[letter]);
+  // NFC first: a file name can store «å» as «a» plus a combining ring, which the regex below would not match.
+  const slug = fileName.normalize("NFC").replace(/\.md$/, "").toLowerCase().replace(/[æøå]/g, (letter) => NORWEGIAN_LETTERS[letter]);
   return SLUG.test(slug) ? ok(slug as PostSlug) : fail(`${fileName}: the file name must use only a–z, 0–9 and single hyphens (got «${slug}»)`);
 }
 
