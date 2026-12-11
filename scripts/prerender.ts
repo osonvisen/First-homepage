@@ -12,6 +12,7 @@ import { SITE, buildHead, buildPostHead } from "./head.ts";
 import { buildSitemap } from "./sitemap.ts";
 import { gamesMarkdown } from "./gamesMarkdown.ts";
 import { blogMarkdown } from "./blogMarkdown.ts";
+import { RSS_PATH, buildRss } from "./rss.ts";
 import { UI } from "../src/i18n.ts";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -189,4 +190,12 @@ writeFileSync(join(DIST, "profile.json"), JSON.stringify(profile, null, 2));
 // ---------- sitemap.xml ----------
 writeFileSync(join(DIST, "sitemap.xml"), buildSitemap(shared.games ?? [], publishedPosts, new Date().toISOString().slice(0, 10)));
 
-console.log(`Done: ${[...ROUTES.map(pagePath), ...publishedPosts.map(postPath)].join(", ")}, llms.txt, profile.json, sitemap.xml${shared.image ? ", portraits" : ""}`);
+// ---------- rss.xml ----------
+// One feed in both languages, so the channel text is in both.
+const rssChannel = {
+  title: `${UI.nb.blogPage.title} / ${UI.en.blogPage.title} – ${shared.name}`,
+  description: [nb.text.blogPageIntro, en.text.blogPageIntro].filter(Boolean).join(" / "),
+};
+writeFileSync(join(DIST, RSS_PATH), buildRss(publishedPosts, rssChannel));
+
+console.log(`Done: ${[...ROUTES.map(pagePath), ...publishedPosts.map(postPath)].join(", ")}, llms.txt, profile.json, sitemap.xml, rss.xml${shared.image ? ", portraits" : ""}`);
