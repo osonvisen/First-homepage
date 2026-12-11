@@ -35,7 +35,8 @@ A step is done when:
   - `scripts/postsPlugin.ts` reads the posts at build time: `virtual:posts` has the published posts without bodies, newest first, and each post's HTML is its own lazy chunk. Any invalid post or duplicate slug stops the build.
   - Markdown becomes HTML at build time only (`src/blog/markdown.ts`, with `marked`). Raw HTML is escaped and `javascript:`/`data:` links are dropped. Do not loosen this.
   - Drafts (`draft: true`) never reach the site, `rss.xml`, `sitemap.xml` or `llms.txt`.
-  - Images go in `public/media/blog/`, linked as `/media/blog/<file>`.
+  - Images go in `public/media/blog/`, linked as `/media/blog/<file>`. Give them descriptive file names (`kotlin-todo-app.png`, not `images.jpeg`) and alt text. A published post that links to a missing file under `/media/blog/` stops the build.
+  - Underline from Pages CMS (`++text++`) is shown as plain text, without `<u>`, since underlined text looks like a link.
 - **Games:** the games are built in the private `sql-games` repo and copied to `public/<game>/`. Never edit those files here. `scripts/prerender.ts` adds `analytics.js` to every game page at build time.
 - **Backend:** C#/.NET, if a server is ever needed. Do not add a Node backend.
 - Node runs `.ts` scripts directly, so imports use explicit `.ts`/`.tsx` extensions.

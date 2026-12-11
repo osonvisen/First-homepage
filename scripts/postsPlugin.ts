@@ -7,13 +7,15 @@ import { join } from "node:path";
 import type { Plugin } from "vite";
 import { markdownToHtml } from "../src/blog/markdown.ts";
 import { publishedPosts, toMeta, type SourceFile } from "../src/blog/posts.ts";
+import { missingImageErrors } from "../src/blog/images.ts";
 
 const LIST_ID = "virtual:posts";
 const POST_PREFIX = `${LIST_ID}/`;
 // Vite's convention: a leading \0 marks an id as virtual, so other plugins leave it alone.
 const resolved = (id: string) => `\0${id}`;
 
-export function postsPlugin(postsDir: string): Plugin {
+/** publicDir is Vite's public folder, where images linked from the posts must exist. */
+export function postsPlugin(postsDir: string, publicDir: string): Plugin {
   function readPosts(addWatchFile: (file: string) => void) {
     const fileNames = existsSync(postsDir) ? readdirSync(postsDir).filter((name) => name.endsWith(".md")) : [];
     const files: SourceFile[] = fileNames.map((fileName) => {
@@ -22,7 +24,8 @@ export function postsPlugin(postsDir: string): Plugin {
       return { fileName, source: readFileSync(path, "utf8") };
     });
     const result = publishedPosts(files);
-    if (!result.ok) throw new Error(`Blog posts in ${postsDir} need fixing:\n- ${result.error.join("\n- ")}`);
+    const errors = result.ok ? missingImageErrors(result.value, (sitePath) => existsSync(join(publicDir, sitePath))) : result.error;
+    if (!result.ok || errors.length > 0) throw new Error(`Blog posts in ${postsDir} need fixing:\n- ${errors.join("\n- ")}`);
     return result.value;
   }
 

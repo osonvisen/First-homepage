@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { markdownToHtml } from "../src/blog/markdown.ts";
+import { imagePaths, markdownToHtml } from "../src/blog/markdown.ts";
 
 describe("markdownToHtml", () => {
   it("turns Markdown into HTML", () => {
@@ -38,5 +38,35 @@ describe("wide blocks", () => {
 
   it("leaves inline code alone", () => {
     expect(markdownToHtml("Use `val`.", "nb")).toBe("<p>Use <code>val</code>.</p>\n");
+  });
+});
+
+describe("underline from Pages CMS", () => {
+  it("shows ++text++ as plain text, without plus signs and without <u>", () => {
+    expect(markdownToHtml("Can we ++underline this++? Yes.", "nb")).toBe("<p>Can we underline this? Yes.</p>\n");
+  });
+
+  it("keeps other formatting inside it", () => {
+    expect(markdownToHtml("++very **bold**++", "nb")).toBe("<p>very <strong>bold</strong></p>\n");
+  });
+
+  it("leaves a lone ++ and C++ alone", () => {
+    expect(markdownToHtml("I write C++ and ++ alone.", "nb")).toBe("<p>I write C++ and ++ alone.</p>\n");
+  });
+});
+
+describe("images", () => {
+  it("loads images lazily and decodes them off the main thread, with the alt text", () => {
+    expect(markdownToHtml("![A bear in the woods](/media/blog/bear.jpeg)", "nb")).toBe(
+      '<p><img src="/media/blog/bear.jpeg" alt="A bear in the woods" loading="lazy" decoding="async"></p>\n',
+    );
+  });
+
+  it("escapes the alt text and keeps a title", () => {
+    expect(markdownToHtml('![a "quote" <b>](/a.png "Title")', "nb")).toContain('alt="a &quot;quote&quot; &lt;b&gt;" title="Title"');
+  });
+
+  it("lists every image path in a post, also inside other formatting", () => {
+    expect(imagePaths("![a](/media/blog/a.jpeg)\n\n- **![b](/media/blog/b.png)**\n\n[link](/x)")).toEqual(["/media/blog/a.jpeg", "/media/blog/b.png"]);
   });
 });
