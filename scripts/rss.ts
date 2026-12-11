@@ -1,9 +1,7 @@
 // The RSS feed at /rss.xml: every published post in both languages, newest first, like /blogg/.
-import { pagePath, postPath } from "../src/routes.ts";
+import { RSS_PATH, pagePath, postPath } from "../src/routes.ts";
 import type { PostMeta } from "../src/blog/posts.ts";
 import { SITE } from "./head.ts";
-
-export const RSS_PATH = "/rss.xml";
 
 const escapeXml = (s: string) =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;");

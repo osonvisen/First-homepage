@@ -7,12 +7,12 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import sharp from "sharp";
 import type { Experience, Link, PageData, Project, StackGroup } from "../src/types.ts";
 import type { PostMeta } from "../src/blog/posts.ts";
-import { ROUTES, pagePath, postPath } from "../src/routes.ts";
+import { ROUTES, RSS_PATH, pagePath, postPath } from "../src/routes.ts";
 import { SITE, buildHead, buildPostHead } from "./head.ts";
 import { buildSitemap } from "./sitemap.ts";
 import { gamesMarkdown } from "./gamesMarkdown.ts";
 import { blogMarkdown } from "./blogMarkdown.ts";
-import { RSS_PATH, buildRss } from "./rss.ts";
+import { buildRss } from "./rss.ts";
 import { UI } from "../src/i18n.ts";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");

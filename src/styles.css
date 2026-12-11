@@ -94,6 +94,7 @@ ul, ol, dl, dd { margin: 0; padding: 0; }
 .main-nav ul { list-style: none; display: flex; flex-wrap: wrap; gap: 4px 20px; }
 .main-nav a { color: var(--text-soft); text-decoration: none; font-family: var(--f-mono); font-size: 14px; padding: 6px 0; display: inline-block; }
 .main-nav a:hover { color: var(--lilac); text-decoration: underline; }
+.main-nav a[aria-current] { color: var(--text); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
 .header-tools { display: flex; gap: 8px; }
 .pill {
   display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 6px 14px;
@@ -238,8 +239,8 @@ h3 { font-family: var(--f-body); font-weight: 600; font-size: 1.2rem; line-heigh
 .post-item .meta { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 .post-lang { padding: 2px 8px; border: 1px solid var(--line-strong); border-radius: 999px; font-size: 12px; }
 .post { display: flex; flex-direction: column; gap: 32px; max-width: 72ch; }
-.back-link { align-self: flex-start; display: inline-flex; align-items: center; min-height: 44px; font: 400 14px var(--f-mono); color: var(--text-soft); text-decoration: none; }
-.back-link:hover { color: var(--lilac); text-decoration: underline; }
+.quiet-link { align-self: flex-start; display: inline-flex; align-items: center; min-height: 44px; font: 400 14px var(--f-mono); color: var(--text-soft); text-decoration: none; }
+.quiet-link:hover { color: var(--lilac); text-decoration: underline; }
 .post-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding-top: 24px; border-top: 1px solid var(--line); }
 .post-footer .tags { margin-top: 0; padding-top: 0; }
 .post > .back-to-top { align-self: flex-end; }

@@ -61,6 +61,11 @@ describe("BlogPage", () => {
     expect(html).not.toContain("back-to-top");
   });
 
+  it("links to the RSS feed as a feed, in the page language", () => {
+    expect(render("nb")).toContain('<a class="quiet-link" href="/rss.xml" type="application/rss+xml">Følg med via RSS</a>');
+    expect(render("en", [])).toContain(">Follow via RSS</a>");
+  });
+
   it("does not show tags in the list", () => {
     expect(render("nb")).not.toContain("Kotlin");
   });

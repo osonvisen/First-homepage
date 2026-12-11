@@ -32,8 +32,8 @@ describe("PostPage", () => {
   });
 
   it("links back to the blog list in the same language", () => {
-    expect(render(post())).toMatch(/<a class="back-link" href="\/blogg\/">.*Alle innlegg<\/a>/);
-    expect(render(post({ lang: "en" }))).toMatch(/<a class="back-link" href="\/en\/blog\/">.*All posts<\/a>/);
+    expect(render(post())).toMatch(/<a class="quiet-link" href="\/blogg\/">.*Alle innlegg<\/a>/);
+    expect(render(post({ lang: "en" }))).toMatch(/<a class="quiet-link" href="\/en\/blog\/">.*All posts<\/a>/);
   });
 
   it("lists the tags with a label", () => {

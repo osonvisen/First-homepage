@@ -5,7 +5,7 @@ export const UI = {
   nb: {
     skipLink: "Hopp til innhold",
     mainNav: "Hovedmeny",
-    nav: { projects: "Prosjekter", experience: "Erfaring", about: "Om meg", games: "Spill", contact: "Kontakt" },
+    nav: { projects: "Prosjekter", experience: "Erfaring", about: "Om meg", games: "Spill", blog: "Blogg", contact: "Kontakt" },
     downloadCv: "Last ned CV (PDF)",
     seeProjects: "Se hva jeg har bygget",
     playGames: "Prøv spillene",
@@ -31,7 +31,7 @@ export const UI = {
     backToTop: "Til toppen",
     portraitAlt: (name: string) => `Portrett av ${name}`,
     dateLocale: "nb-NO",
-    blogPage: { title: "Blogg", documentTitle: "Blogg", noPosts: "Ingen innlegg ennå." },
+    blogPage: { title: "Blogg", documentTitle: "Blogg", noPosts: "Ingen innlegg ennå.", rss: "Følg med via RSS" },
     blogPost: { allPosts: "Alle innlegg", tags: "Tagger", moreOn: (host: string) => `Mer på ${host}`, codeExample: "Kodeeksempel", table: "Tabell" },
     gamesPage: {
       title: "Spill",
@@ -50,7 +50,7 @@ export const UI = {
   en: {
     skipLink: "Skip to content",
     mainNav: "Main",
-    nav: { projects: "Projects", experience: "Experience", about: "About", games: "Games", contact: "Contact" },
+    nav: { projects: "Projects", experience: "Experience", about: "About", games: "Games", blog: "Blog", contact: "Contact" },
     downloadCv: "Download CV (PDF)",
     seeProjects: "See what I have built",
     playGames: "Try the games",
@@ -76,7 +76,7 @@ export const UI = {
     backToTop: "Back to top",
     portraitAlt: (name: string) => `Portrait of ${name}`,
     dateLocale: "en-GB",
-    blogPage: { title: "Blog", documentTitle: "Blog", noPosts: "No posts yet." },
+    blogPage: { title: "Blog", documentTitle: "Blog", noPosts: "No posts yet.", rss: "Follow via RSS" },
     blogPost: { allPosts: "All posts", tags: "Tags", moreOn: (host: string) => `More on ${host}`, codeExample: "Code example", table: "Table" },
     gamesPage: {
       title: "Games",

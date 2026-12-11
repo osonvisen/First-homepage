@@ -4,6 +4,9 @@ import type { PostMeta } from "./blog/posts";
 export type PageKind = "home" | "games" | "blog";
 export interface Route { page: PageKind; lang: Lang }
 
+/** The RSS feed with every published post, in both languages. */
+export const RSS_PATH = "/rss.xml";
+
 /** The blog list in each language. Every post lives under the list for its own language. */
 export const BLOG_PATHS: Record<Lang, string> = { nb: "/blogg/", en: "/en/blog/" };
 
